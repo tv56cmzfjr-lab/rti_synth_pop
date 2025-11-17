@@ -125,6 +125,58 @@ To execute a specific task, use this syntax:
 
 Each task depends on specific input files being created from previous tasks, which are defined in the `_create_parametrization` call above each task. Outputs to a task are indicated in the function definition. They are marked as `Annotated[Path, Product]` to show they are products of this task. If all output files already exist for a task, the task will not rerun.
 
+# R Implementation Details
+
+This project also includes a full implementation of the synthetic population pipeline in R, using the `targets` package for workflow management.
+
+## R Prerequisites
+
+*   An installation of R (version 4.0 or higher is recommended).
+*   RStudio is recommended for a better user experience.
+
+## R Installation
+
+1.  **Open R or RStudio.**
+2.  **Install project dependencies:**
+    The necessary R packages are listed in the individual R scripts in the `R/` directory. You can install them by running the following command in the R console.
+    ```r
+    install.packages(c("here", "tidycensus", "dplyr", "arrow", "tidyr", "readr", "stringr", "terra", "utils", "duckdb", "mipfp", "progress", "sf", "purrr", "furrr", "progressr", "targets", "tarchetypes"))
+    ```
+    *Note: For spatial packages like `sf` and `terra`, you may need to install external system libraries (like GDAL, GEOS, PROJ). Please refer to the installation instructions for those packages on your specific operating system.*
+
+## R Configuration
+
+The configuration for the R pipeline is handled in the `_targets.R` file. You can modify the following objects at the top of the file:
+
+*   `state_info`: A list of vectors, where each vector contains the two-letter state abbreviation and the state FIPS code. Example: `list(c("WY", "56"), c("DC", "11"))`.
+*   `year`: The year for the ACS and PUMS data. Example: `2019`.
+*   `survey`: The ACS survey type. Example: `"acs5"`.
+
+## R Execution
+
+The R pipeline is managed by the `targets` package.
+
+1.  **Open an R console** in the root directory of the project.
+2.  **Load the `targets` library:**
+    ```r
+    library(targets)
+    ```
+3.  **Run the entire pipeline:**
+    ```r
+    tar_make()
+    ```
+    This command will execute all the steps defined in `_targets.R`, automatically handling dependencies and skipping steps that are already up-to-date.
+4.  **Visualize the pipeline:**
+    To see a graph of the dependency network, you can run:
+    ```r
+    tar_visnetwork()
+    ```
+5.  **Clean up results:**
+    To delete the output files and start fresh, run:
+    ```r
+    tar_destroy()
+    ```
+
 ## Outputs
 The synthetic populations are output in tables and records of households and persons for each state and year.
 
